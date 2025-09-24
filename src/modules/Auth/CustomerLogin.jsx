@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Button, Input, Form, message } from "antd";
 import { GoogleOutlined, FacebookOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
@@ -6,6 +6,7 @@ import {
   signInWithEmail,
   signInWithGoogle,
   signInWithFacebook,
+  getCurrentSession,
 } from "../../utils/auth-client";
 import { useDispatch } from "react-redux";
 import { loginSuccess } from "../../app/authSlice";
@@ -13,30 +14,55 @@ import { loginSuccess } from "../../app/authSlice";
 const CustomerLogin = () => {
   const [form] = Form.useForm();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
+  const [emailLoading, setEmailLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [facebookLoading, setFacebookLoading] = useState(false);
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const session = await getCurrentSession();
+        if (session?.data?.user) {
+          // User is already logged in (probably from OAuth redirect)
+          dispatch(
+            loginSuccess({
+              user: {
+                ...session.data.user,
+                id: session.data.user.id,
+              },
+              token: session.data.session?.token,
+            })
+          );
+          message.success("Login successful");
+          navigate("/cart");
+        }
+      } catch (error) {
+        console.error("Session check error:", error);
+      }
+    };
+
+    checkSession();
+  }, [dispatch, navigate]);
 
   const handleEmailLogin = async () => {
     try {
-      setLoading(true);
+      setEmailLoading(true);
       await form.validateFields();
       const values = form.getFieldsValue();
 
-      // await signInWithEmail(values.email, values.password);
-      // sign in
-      const { user, token } = await signInWithEmail(
+      const { user, session } = await signInWithEmail(
         values.email,
         values.password
       );
 
-      // update Redux
       dispatch(
         loginSuccess({
           user: {
             ...user,
-            id: user._id,
+            id: user.id,
           },
-          token,
+          token: session?.token,
         })
       );
 
@@ -46,31 +72,31 @@ const CustomerLogin = () => {
       console.error("Login error:", error);
       message.error(error.message || "Login failed");
     } finally {
-      setLoading(false);
+      setEmailLoading(false);
     }
   };
 
   const handleGoogleLogin = async () => {
     try {
-      // await signInWithGoogle("/cart");
-      const { user, token } = await signInWithGoogle();
-
-      dispatch(loginSuccess({ user, token }));
-      message.success("Login successful");
-      navigate("/cart");
+      setGoogleLoading(true);
+      message.info("Redirecting to Google...");
+      await signInWithGoogle("/login");
     } catch (error) {
+      console.error("Google login error:", error);
       message.error(error.message || "Google login failed");
+      setGoogleLoading(false);
     }
   };
 
   const handleFacebookLogin = async () => {
     try {
-      const { user, token } = await signInWithFacebook();
-      dispatch(loginSuccess({ user, token }));
-      message.success("Login successful");
-      navigate("/cart");
+      setFacebookLoading(true);
+      message.info("Redirecting to Facebook...");
+      await signInWithFacebook("/login");
     } catch (error) {
+      console.error("Facebook login error:", error);
       message.error(error.message || "Facebook login failed");
+      setFacebookLoading(false);
     }
   };
 
@@ -108,7 +134,7 @@ const CustomerLogin = () => {
             type="primary"
             className="w-full bg-orange-500 border-none text-white mb-4"
             onClick={handleEmailLogin}
-            loading={loading}
+            loading={emailLoading}
           >
             Login
           </Button>
@@ -127,6 +153,7 @@ const CustomerLogin = () => {
               className="w-full text-left bg-red-500 hover:bg-red-600 border-none"
               size="large"
               onClick={handleGoogleLogin}
+              loading={googleLoading}
             >
               Sign in with Google
             </Button>
@@ -137,6 +164,7 @@ const CustomerLogin = () => {
               className="w-full text-left bg-blue-600 hover:bg-blue-700 text-white"
               size="large"
               onClick={handleFacebookLogin}
+              loading={facebookLoading}
             >
               Sign in with Facebook
             </Button>
@@ -156,6 +184,7 @@ const CustomerLogin = () => {
         <p className="text-gray-500 text-sm mt-4">
           For further support, visit the
           <a href="#" className="text-orange-500">
+            {" "}
             Help Center
           </a>
           or contact our customer service team.

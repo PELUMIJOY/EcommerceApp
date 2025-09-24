@@ -62,16 +62,46 @@ export const signUpWithEmail = async (userData) => {
   }
 };
 
+// export const signInWithGoogle = async (callbackURL = "/cart") => {
+//   try {
+//     // For social login, Better-Auth handles redirection
+//     await authClient.signIn.social({
+//       provider: "google",
+//       callbackURL: `${window.location.origin}${callbackURL}`,
+//     });
+
+//     // The page will redirect, so we don't need to return anything
+//     // After redirect, use getCurrentSession to get user data
+//   } catch (error) {
+//     console.error("Google sign in error:", error);
+//     throw new Error(error.message || "Google login failed");
+//   }
+// };
+
+// export const signInWithFacebook = async (callbackURL = "/cart") => {
+//   try {
+//     await authClient.signIn.social({
+//       provider: "facebook",
+//       callbackURL: `${window.location.origin}${callbackURL}`,
+//     });
+//   } catch (error) {
+//     console.error("Facebook sign in error:", error);
+//     throw new Error(error.message || "Facebook login failed");
+//   }
+// };
+
+// Fixed social login functions - these redirect and don't return user data immediately
 export const signInWithGoogle = async (callbackURL = "/cart") => {
   try {
-    // For social login, Better-Auth handles redirection
-    await authClient.signIn.social({
+    // This will redirect the user to Google OAuth
+    // After successful login, user will be redirected back to callbackURL
+    const result = await authClient.signIn.social({
       provider: "google",
       callbackURL: `${window.location.origin}${callbackURL}`,
     });
-
-    // The page will redirect, so we don't need to return anything
-    // After redirect, use getCurrentSession to get user data
+    
+    // This function will cause a redirect, so code after this won't execute
+    return result;
   } catch (error) {
     console.error("Google sign in error:", error);
     throw new Error(error.message || "Google login failed");
@@ -80,23 +110,41 @@ export const signInWithGoogle = async (callbackURL = "/cart") => {
 
 export const signInWithFacebook = async (callbackURL = "/cart") => {
   try {
-    await authClient.signIn.social({
-      provider: "facebook",
+    const result = await authClient.signIn.social({
+      provider: "facebook", 
       callbackURL: `${window.location.origin}${callbackURL}`,
     });
+    
+    return result;
   } catch (error) {
     console.error("Facebook sign in error:", error);
     throw new Error(error.message || "Facebook login failed");
   }
 };
 
+
+// export const signOut = async () => {
+//   try {
+//     await authClient.signOut();
+//     return { success: true };
+//   } catch (error) {
+//     console.error("Sign out error:", error);
+//     throw new Error(error.message || "Logout failed");
+//   }
+// };
 export const signOut = async () => {
   try {
-    await authClient.signOut();
+    const result = await authClient.signOut();
+    
+    // Clear any local storage or session storage if you're using it
+    // localStorage.removeItem('user');
+    // sessionStorage.clear();
+    
     return { success: true };
   } catch (error) {
     console.error("Sign out error:", error);
-    throw new Error(error.message || "Logout failed");
+    // Don't throw error, just log it - we still want to clear local state
+    return { success: false, error: error.message };
   }
 };
 

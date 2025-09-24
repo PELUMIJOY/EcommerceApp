@@ -20,27 +20,52 @@ const VendorLogin = () => {
   const [loading, setLoading] = useState(false);
   const [form] = Form.useForm();
 
-  const handleGoogleLogin = async () => {
-    try {
-      const { user, token } = await signInWithGoogle();
-      dispatch(loginSuccess({ user, token }));
-      message.success("Login successful");
-      navigate("/vendor");
-    } catch (error) {
-      console.error("Google login error:", error);
-    }
-  };
+  // const handleGoogleLogin = async () => {
+  //   try {
+  //     const { user, token } = await signInWithGoogle();
+  //     dispatch(loginSuccess({ user, token }));
+  //     message.success("Login successful");
+  //     navigate("/vendor");
+  //   } catch (error) {
+  //     console.error("Google login error:", error);
+  //   }
+  // };
 
-  const handleFacebookLogin = async () => {
-    try {
-      const { user, token } = await signInWithFacebook();
-      dispatch(loginSuccess({ user, token }));
-      message.success("Login successful");
-      navigate("/vendor");
-    } catch (error) {
-      console.error("Facebook login error:", error);
-    }
-  };
+  // const handleFacebookLogin = async () => {
+  //   try {
+  //     const { user, token } = await signInWithFacebook();
+  //     dispatch(loginSuccess({ user, token }));
+  //     message.success("Login successful");
+  //     navigate("/vendor");
+  //   } catch (error) {
+  //     console.error("Facebook login error:", error);
+  //   }
+  // };
+  const handleGoogleLogin = async () => {
+      try {
+        setLoading(true);
+        message.info("Redirecting to Google...");
+        // This will redirect - no need to handle response
+        await signInWithGoogle("/login"); // Redirect back to login page
+      } catch (error) {
+        console.error("Google login error:", error);
+        message.error(error.message || "Google login failed");
+        setLoading(false);
+      }
+    };
+  
+    const handleFacebookLogin = async () => {
+      try {
+        setLoading(true);
+        message.info("Redirecting to Facebook...");
+        // This will redirect - no need to handle response
+        await signInWithFacebook("/login"); // Redirect back to login page
+      } catch (error) {
+        console.error("Facebook login error:", error);
+        message.error(error.message || "Facebook login failed");
+        setLoading(false);
+      }
+    };
 
   // Handle email-based login
   const handleEmailLogin = async (values) => {

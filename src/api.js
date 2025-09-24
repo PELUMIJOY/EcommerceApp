@@ -17,24 +17,35 @@ export const api = axios.create({
 });
 
 // Add request interceptor to include authentication token
+// api.interceptors.request.use(
+//   async (config) => {
+//     try {
+//       // Get current session from Better-Auth
+//       const session = await authClient.getSession();
+
+//       if (session?.data?.token) {
+//         // If there's a token, add it to Authorization header
+//         config.headers.Authorization = `Bearer ${session.data.token}`;
+//       }
+//       // Note: withCredentials: true will automatically send cookies,
+//       // so Better-Auth session cookies should be included
+
+//       return config;
+//     } catch (error) {
+//       console.error("Error getting session for request:", error);
+//       return config;
+//     }
+//   },
+//   (error) => {
+//     return Promise.reject(error);
+//   }
+// );
+
 api.interceptors.request.use(
   async (config) => {
-    try {
-      // Get current session from Better-Auth
-      const session = await authClient.getSession();
-
-      if (session?.data?.token) {
-        // If there's a token, add it to Authorization header
-        config.headers.Authorization = `Bearer ${session.data.token}`;
-      }
-      // Note: withCredentials: true will automatically send cookies,
-      // so Better-Auth session cookies should be included
-
-      return config;
-    } catch (error) {
-      console.error("Error getting session for request:", error);
-      return config;
-    }
+    // Better-Auth automatically handles cookies with credentials: 'include'
+    // No need to manually add headers
+    return config;
   },
   (error) => {
     return Promise.reject(error);
@@ -445,3 +456,90 @@ export const initiate = async (
     throw new Error(error.message || "Payment initialization failed");
   }
 };
+
+// Review APIs
+export const getProductReviews = async (productId, params = {}) => {
+  try {
+    const queryParams = new URLSearchParams(params).toString();
+    const response = await api.get(
+      `/api/reviews/product/${productId}${queryParams ? `?${queryParams}` : ""}`
+    );
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "Error fetching reviews");
+  }
+};
+
+export const getReviewStats = async (productId) => {
+  try {
+    const response = await api.get(`/api/reviews/product/${productId}/stats`);
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "Error fetching review statistics");
+  }
+};
+
+export const createReview = async (productId, reviewData) => {
+  try {
+    const response = await api.post(`/api/reviews/product/${productId}`, reviewData);
+    notification.success({
+      message: "Success",
+      description: "Review submitted successfully",
+    });
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "Error submitting review");
+  }
+};
+
+export const updateReview = async (reviewId, reviewData) => {
+  try {
+    const response = await api.put(`/api/reviews/${reviewId}`, reviewData);
+    notification.success({
+      message: "Success",
+      description: "Review updated successfully",
+    });
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "Error updating review");
+  }
+};
+
+export const deleteReview = async (reviewId) => {
+  try {
+    const response = await api.delete(`/api/reviews/${reviewId}`);
+    notification.success({
+      message: "Success",
+      description: "Review deleted successfully",
+    });
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "Error deleting review");
+  }
+};
+
+export const markReviewHelpful = async (reviewId) => {
+  try {
+    const response = await api.post(`/api/reviews/${reviewId}/helpful`);
+    notification.success({
+      message: "Success",
+      description: "Thank you for your feedback",
+    });
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "Error marking review as helpful");
+  }
+};
+
+export const getUserReviews = async (params = {}) => {
+  try {
+    const queryParams = new URLSearchParams(params).toString();
+    const response = await api.get(
+      `/api/reviews/user/my-reviews${queryParams ? `?${queryParams}` : ""}`
+    );
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "Error fetching your reviews");
+  }
+};
+

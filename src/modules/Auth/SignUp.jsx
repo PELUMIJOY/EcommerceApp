@@ -276,7 +276,7 @@ const SignUp = () => {
                     { required: true, message: "Please enter your password!" },
                     {
                       min: 6,
-                      message: "Password must be at least 6 characters!",
+                      message: "Password must be at least 8 characters!",
                     },
                   ]}
                 >
@@ -377,6 +377,7 @@ const SignUp = () => {
                 type="primary"
                 htmlType="button"
                 onClick={handleSubmit}
+                // disabled={}
                 loading={loading}
                 className="bg-[#FFA500] w-full"
               >
