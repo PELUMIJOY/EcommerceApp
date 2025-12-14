@@ -5,6 +5,7 @@ import {
   TwitterOutlined,
   YoutubeOutlined,
 } from "@ant-design/icons";
+import SupportChatButton from "../modules/Components/SupportChatButton";
 
 const { Title, Text } = Typography;
 
@@ -90,6 +91,7 @@ export default function Footer() {
             <YoutubeOutlined />
           </a>
         </div>
+        <SupportChatButton currentUser={currentUser} />
         <Text>Copyright © 2023 - All rights reserved by ACME Industries Ltd</Text>
       </div>
     </div>

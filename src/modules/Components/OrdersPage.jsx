@@ -29,6 +29,7 @@ import { useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { formatCurrency } from "../../utils/helper";
 import Indicator from "../../common/Indicator";
+import SupportChatButton from "./SupportChatButton";
 // import { formatCurrency } from "../../../utils/helper";
 
 const { Title, Text } = Typography;
@@ -452,6 +453,13 @@ const IndicatorItems = [
           </div>
         )}
       </Modal>
+      {user && selectedOrder && (
+        <SupportChatButton 
+          currentUser={user} 
+          orderId={selectedOrder.id}
+          category="order_inquiry"
+        />
+      )}
     </div>
   );
 };

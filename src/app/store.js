@@ -4,6 +4,7 @@ import storage from "redux-persist/lib/storage";
 import { combineReducers } from "redux";
 import cartReducer from "./cartSlice";
 import authReducer from "./authSlice";
+import chatReducer from "./chatSlice";
 import {
   FLUSH,
   REHYDRATE,
@@ -16,12 +17,13 @@ import {
 const rootReducer = combineReducers({
   cart: cartReducer,
   auth: authReducer,
+  chat: chatReducer,
 });
 
 const persistConfig = {
   key: "root",
   storage,
-  whitelist: ["cart", "auth"],
+  whitelist: ["cart", "auth", "chat"],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

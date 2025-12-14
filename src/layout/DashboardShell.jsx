@@ -4,6 +4,7 @@ import { Outlet } from "react-router-dom";
 import Footer from "./Footer";
 import Navbar from "./navbar";
 import Leftside from "./leftside";
+import SupportChatButton from "../modules/Components/SupportChatButton";
 
 const DashboardShell = () => {
   return (
@@ -21,6 +22,9 @@ const DashboardShell = () => {
             <Outlet />
           </main>
           <Footer />
+          {currentUser && currentUser.role !== 'admin' && (
+        <SupportChatButton currentUser={currentUser} />
+      )}
         </div>
       </div>
     </div>
