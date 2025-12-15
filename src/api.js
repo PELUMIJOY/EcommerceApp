@@ -1,6 +1,7 @@
+import { createAsyncThunk } from "@reduxjs/toolkit";
 import { notification } from "antd";
 import axios from "axios";
-import { authClient } from "./utils/auth-client";
+// import { authClient } from "./utils/auth-client";
 
 const isLocal = window?.location?.hostname === "localhost";
 
@@ -14,7 +15,6 @@ export const api = axios.create({
     "Content-Type": "application/json",
   },
   withCredentials: true, // Important for Better-Auth cookies
-});
 
 // Add request interceptor to include authentication token
 // api.interceptors.request.use(
@@ -38,8 +38,8 @@ export const api = axios.create({
 //   },
 //   (error) => {
 //     return Promise.reject(error);
-//   }
-// );
+  }
+);
 
 api.interceptors.request.use(
   async (config) => {
@@ -543,3 +543,118 @@ export const getUserReviews = async (params = {}) => {
   }
 };
 
+export const getOrCreateSupportConversation = createAsyncThunk(
+  "chat/getOrCreateSupportConversation",
+  async ({ category, relatedOrderId, relatedProductId }, { rejectWithValue }) => {
+    try {
+      const response = await api.post(
+        `/api/chat/support`,
+        { category, relatedOrderId, relatedProductId },
+        { withCredentials: true }
+      );
+      return response.data.conversation;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.error || "Failed to create support conversation");
+    }
+  }
+);
+
+export const fetchCustomerConversations = createAsyncThunk(
+  "chat/fetchCustomerConversations",
+  async ({ status, page = 1 } = {}, { rejectWithValue }) => {
+    try {
+      const params = new URLSearchParams();
+      if (status) params.append('status', status);
+      params.append('page', page);
+      
+      const response = await api.get(
+        `/api/chat/conversations/my?${params}`,
+        { withCredentials: true }
+      );
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.error || "Failed to fetch conversations");
+    }
+  }
+);
+
+export const fetchAllSupportConversations = createAsyncThunk(
+  "chat/fetchAllSupportConversations",
+  async (filters = {}, { rejectWithValue }) => {
+    try {
+      const params = new URLSearchParams(filters);
+      const response = await api.get(
+        `/api/chat/conversations/all?${params}`,
+        { withCredentials: true }
+      );
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.error || "Failed to fetch conversations");
+    }
+  }
+);
+
+export const fetchConversationMessages = createAsyncThunk(
+  "chat/fetchConversationMessages",
+  async ({ conversationId, page = 1 }, { rejectWithValue }) => {
+    try {
+      const response = await api.get(
+        `api/chat/conversations/${conversationId}/messages?page=${page}`,
+        { withCredentials: true }
+      );
+      return {
+        messages: response.data.messages,
+        pagination: response.data.pagination,
+        conversationId
+      };
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.error || "Failed to fetch messages");
+    }
+  }
+);
+
+export const rateConversation = createAsyncThunk(
+  "chat/rateConversation",
+  async ({ conversationId, rating, feedback }, { rejectWithValue }) => {
+    try {
+      const response = await api.post(
+        `/api/chat/conversations/${conversationId}/rate`,
+        { rating, feedback },
+        { withCredentials: true }
+      );
+      return response.data.conversation;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.error || "Failed to submit rating");
+    }
+  }
+);
+
+export const fetchUnreadCount = createAsyncThunk(
+  "chat/fetchUnreadCount",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.get(
+        `/api/chat/unread-count`,
+        { withCredentials: true }
+      );
+      return response.data.unreadCount;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.error || "Failed to fetch unread count");
+    }
+  }
+);
+
+export const fetchAgentUnreadCount = createAsyncThunk(
+  "chat/fetchAgentUnreadCount",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.get(
+        `/api/chat/agent/unread-count`,
+        { withCredentials: true }
+      );
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.error || "Failed to fetch unread count");
+    }
+  }
+);

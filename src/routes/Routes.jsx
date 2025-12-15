@@ -4,6 +4,7 @@ import CustomerLogin from "../modules/Auth/CustomerLogin";
 import SignUp from "../modules/Auth/SignUp";
 import SignUpCustomer from "../modules/Auth/SignUpCustomer";
 import VendorLogin from "../modules/Auth/VendorLogin";
+import AgentDashboard from "../modules/Components/AgentDashboard";
 import Cart from "../modules/Components/cartItems/Cart";
 import Category from "../modules/Components/category/Category";
 import Checkout from "../modules/Components/checkout/Checkout";
@@ -77,6 +78,10 @@ const routes = [
       { path: "checkout", element: <Checkout /> },
       { path: "orders", element: <OrdersPage /> },
       { path: "success", element: <OrderSuccessPage /> },
+      {
+        path: "/support-dashboard",
+        element: <AgentDashboard />,
+      },
     ],
     Cart,
   },
